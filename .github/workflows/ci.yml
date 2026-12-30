@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Strict build, unit and integration tests
+            command: make clean && make test
+          - name: AddressSanitizer and UndefinedBehaviorSanitizer
+            command: make VARIANT=asan test
+          - name: ThreadSanitizer
+            command: make VARIANT=tsan test
+          - name: Static analysis
+            command: make analyze
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build the container
+        run: docker compose build check
+      - name: ${{ matrix.name }}
+        run: docker compose run --rm check sh -c "${{ matrix.command }}"
+
+  secrets:
+    name: Secret scan of files and history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: docker compose run --rm secret-scan

@@ -1,0 +1,10 @@
+# One rule per line. Blank lines and lines like this one are ignored.
+
+# Host names match exactly, in any letter case.
+ads.example
+tracker.example
+
+# IPv4 networks and single addresses match the resolved address.
+10.0.0.0/8
+192.168.0.0/16
+203.0.113.7

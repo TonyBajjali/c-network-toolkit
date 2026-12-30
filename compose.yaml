@@ -1,0 +1,30 @@
+name: c-network-toolkit
+
+services:
+  # Runs every test and analysis. The container has no network access:
+  # all test traffic stays on its own loopback interface.
+  check:
+    build: .
+    image: c-network-toolkit:local
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    # Temporary test files stay in memory. On a slow disk, writing them could
+    # delay a program long enough to reach the time limit of a test.
+    tmpfs: [/tmp]
+
+  # Searches every commit and every current file for passwords and keys.
+  #   docker compose run --rm secret-scan
+  secret-scan:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    profiles: [secret-scan]
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: [".:/repository:ro"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        gitleaks git --no-banner --redact --verbose --log-opts=--all /repository &&
+        gitleaks dir --no-banner --redact --verbose /repository
