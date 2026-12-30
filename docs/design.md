@@ -139,8 +139,10 @@ and URLs. The chat room is tested with socket pairs. The parser also gets 50,000
 damaged requests, produced from a fixed seed so that a failure can be repeated.
 
 Integration tests start the real programs on free ports and act as clients and
-servers around them, without contacting any other computer. They include 300 parallel requests, clients that disconnect
-early, silent servers and stopping while a request is running.
+servers around them. No website is contacted. Two tests look up a name that
+cannot exist (`missing.invalid`), which outside the container may send a DNS
+query. The tests include 300 parallel requests, clients that disconnect early,
+silent servers and stopping while a request is running.
 
 ThreadSanitizer is used for the unit tests and the proxy. The other two programs
 have one thread, so there are no data races to look for.

@@ -16,6 +16,11 @@ software, in whole or in part, and using it in production, in another product
 or commercially. Evaluating the author's work for hiring purposes is not
 considered commercial use.
 
+These terms apply only to material in which the copyright holder holds the
+necessary rights. They do not replace, restrict or extend the licenses of
+third-party material, such as the tools and packages that the Dockerfile and
+the GitHub Actions workflow download. Those remain under their own terms.
+
 Rights that GitHub's Terms of Service give to its users, such as viewing and
 forking a public repository on GitHub, are not affected.
 

@@ -49,8 +49,8 @@ make check    # everything below
 - `gcc -fanalyzer` and `cppcheck`
 
 The build uses strict warnings and treats each one as an error. On GitHub, the
-same checks run for every push, together with a search for secrets in all files
-and in the history.
+same checks run for every push to `main` and every pull request, together with a
+search for secrets in all files and in the history.
 
 ## Demonstration
 
@@ -62,13 +62,17 @@ website. With Docker, open a shell in the container first. Without Docker, run
 docker compose run --rm check bash
 ```
 
-Start the web server, the proxy and the chat server in the background:
+Run all the steps in the same shell. Start the web server, the proxy and the
+chat server in the background and remember their process numbers:
 
 <!-- demo:start -->
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory examples/site 2>/dev/null &
+web_pid=$!
 build/release/proxy -p 8080 examples/filter.txt &
+proxy_pid=$!
 build/release/chat-server -p 9000 &
+chat_pid=$!
 sleep 1
 ```
 
@@ -109,6 +113,7 @@ from cache: cache/127.0.0.1:8000/index.html
 
 ```sh
 nc -d 127.0.0.1 9000 > received.txt &
+listener_pid=$!
 sleep 1
 echo "Hello" | nc -N 127.0.0.1 9000
 sleep 1
@@ -122,10 +127,10 @@ client 7 left, 1 online
 Hello
 ```
 
-Stop everything:
+Stop the four programs that this demonstration started, and nothing else:
 
 ```sh
-kill $(jobs -p)
+kill "$listener_pid" "$chat_pid" "$proxy_pid" "$web_pid"
 ```
 <!-- demo:end -->
 
